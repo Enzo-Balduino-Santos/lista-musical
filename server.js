@@ -1,76 +1,89 @@
 const express = require('express');
-const cors = require('cors');
-const fs = require('fs');
-const path = require('path');
+const cors    = require('cors');
+const mysql   = require('mysql2');
+const path    = require('path');
 
-const app = express();
+const app  = express();
 const PORT = 3000;
 
-// Arquivo que funciona como banco de dados
-const DB_FILE = path.join(__dirname, 'musicas.json');
-
-// Garante que o arquivo existe
-if (!fs.existsSync(DB_FILE)) {
-  fs.writeFileSync(DB_FILE, JSON.stringify([]));
-}
-
 // ─── Middlewares ───────────────────────────────────────────
-app.use(cors());                          // Libera acesso de outras origens
-app.use(express.json());                  // Permite ler JSON no body das requisições
-app.use(express.static('public'));        // Serve os arquivos HTML/CSS/JS da pasta public
+app.use(cors());
+app.use(express.json());
+app.use(express.static('public'));
 
-// ─── Funções auxiliares ────────────────────────────────────
-function lerMusicas() {
-  return JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
-}
+// ─── Conexão com o banco de dados ─────────────────────────
+const db = mysql.createConnection({
+  host:     'benserverplex.ddns.net',
+  user:     'alunos',
+  password: 'senhaAlunos',
+  database: 'web_03tb',
+});
 
-function salvarMusicas(musicas) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(musicas, null, 2));
-}
+db.connect((err) => {
+  if (err) {
+    console.error('❌ Erro ao conectar no banco de dados:', err.message);
+    return;
+  }
+  console.log('✅ Conectado ao banco de dados web_03tb!');
+
+  // Cria a tabela se ainda não existir
+  const sql = `
+    CREATE TABLE IF NOT EXISTS musicas_EnzoB (
+      id        INT AUTO_INCREMENT PRIMARY KEY,
+      titulo    VARCHAR(255) NOT NULL,
+      artista   VARCHAR(255) NOT NULL,
+      genero    VARCHAR(100),
+      ano       YEAR,
+      criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+
+  db.query(sql, (err) => {
+    if (err) {
+      console.error('❌ Erro ao criar tabela:', err.message);
+    } else {
+      console.log('✅ Tabela "musicas_EnzoB" pronta!');
+    }
+  });
+});
 
 // ─── Rotas da API ──────────────────────────────────────────
 
-// GET /api/musicas → retorna todas as músicas
-app.get('/api/musicas', (req, res) => {
-  const musicas = lerMusicas();
-  res.json(musicas);
+// GET /api/musicas_EnzoB → lista todas as músicas
+app.get('/api/musicas_EnzoB', (req, res) => {
+  db.query('SELECT * FROM musicas_EnzoB ORDER BY criado_em DESC', (err, results) => {
+    if (err) return res.status(500).json({ erro: 'Erro ao buscar músicas.' });
+    res.json(results);
+  });
 });
 
-// POST /api/musicas → cadastra uma nova música
-app.post('/api/musicas', (req, res) => {
+// POST /api/musicas_EnzoB → cadastra nova música
+app.post('/api/musicas_EnzoB', (req, res) => {
   const { titulo, artista, genero, ano } = req.body;
 
   if (!titulo || !artista) {
     return res.status(400).json({ erro: 'Título e artista são obrigatórios.' });
   }
 
-  const novaMusica = {
-    id: Date.now(),
-    titulo,
-    artista,
-    genero: genero || '',
-    ano: ano || '',
-  };
-
-  const musicas = lerMusicas();
-  musicas.push(novaMusica);
-  salvarMusicas(musicas);
-
-  res.status(201).json(novaMusica);
+  const sql = 'INSERT INTO musicas_EnzoB (titulo, artista, genero, ano) VALUES (?, ?, ?, ?)';
+  db.query(sql, [titulo, artista, genero || null, ano || null], (err, result) => {
+    if (err) return res.status(500).json({ erro: 'Erro ao cadastrar música.' });
+    res.status(201).json({ id: result.insertId, titulo, artista, genero, ano });
+  });
 });
 
-// DELETE /api/musicas/:id → remove uma música pelo ID
-app.delete('/api/musicas/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  let musicas = lerMusicas();
-  musicas = musicas.filter(m => m.id !== id);
-  salvarMusicas(musicas);
-  res.json({ mensagem: 'Música removida com sucesso.' });
+// DELETE /api/musicas_EnzoB/:id → remove uma música
+app.delete('/api/musicas_EnzoB/:id', (req, res) => {
+  const { id } = req.params;
+  db.query('DELETE FROM musicas_EnzoB WHERE id = ?', [id], (err) => {
+    if (err) return res.status(500).json({ erro: 'Erro ao remover música.' });
+    res.json({ mensagem: 'Música removida com sucesso.' });
+  });
 });
 
 // ─── Inicia o servidor ─────────────────────────────────────
 app.listen(PORT, () => {
-  console.log(`✅ Servidor rodando em http://localhost:${PORT}`);
-  console.log(`🎵 Cadastrar músicas: http://localhost:${PORT}/cadastro.html`);
-  console.log(`📋 Ver músicas:       http://localhost:${PORT}/lista.html`);
+  console.log(`🚀 Servidor rodando em http://localhost:${PORT}`);
+  console.log(`🎵 Cadastrar: http://localhost:${PORT}/cadastro.html`);
+  console.log(`📋 Lista:     http://localhost:${PORT}/lista.html`);
 });

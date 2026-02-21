@@ -1,0 +1,85 @@
+/* ─── Layout da página ───────────────────────────────────── */
+header {
+  max-width: 520px;
+}
+
+/* ─── Logo ───────────────────────────────────────────────── */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+/* ─── Card do formulário ─────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+  width: 100%;
+  max-width: 520px;
+}
+
+/* ─── Grid de 2 colunas (Gênero + Ano) ──────────────────── */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* ─── Campos do formulário ───────────────────────────────── */
+.campo {
+  margin-bottom: 24px;
+}
+
+.campo:last-of-type {
+  margin-bottom: 0;
+}
+
+/* ─── Divisor ────────────────────────────────────────────── */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 28px 0;
+}
+
+/* ─── Botão ocupa toda a largura ─────────────────────────── */
+.card button {
+  width: 100%;
+}
+
+/* ─── Mensagem de feedback ───────────────────────────────── */
+.mensagem {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: none;
+  text-align: center;
+}
+
+.mensagem.sucesso {
+  background: rgba(29,185,84,0.12);
+  color: var(--accent2);
+  border: 1px solid rgba(29,185,84,0.3);
+  display: block;
+}
+
+.mensagem.erro {
+  background: rgba(255,80,80,0.1);
+  color: #ff6b6b;
+  border: 1px solid rgba(255,80,80,0.25);
+  display: block;
+}
