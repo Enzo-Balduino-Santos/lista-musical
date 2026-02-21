@@ -1,0 +1,174 @@
+/* ─── Layout da página ───────────────────────────────────── */
+header {
+  max-width: 720px;
+}
+
+#contador {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ─── Container da playlist ──────────────────────────────── */
+.playlist-wrap {
+  width: 100%;
+  max-width: 720px;
+}
+
+/* ─── Cabeçalho da tabela ────────────────────────────────── */
+.playlist-header {
+  display: grid;
+  grid-template-columns: 48px 1fr 180px 80px 48px;
+  padding: 0 16px 10px 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.playlist-header span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.playlist-header .col-num  { text-align: center; }
+.playlist-header .col-acao { text-align: center; }
+
+/* ─── Linha de cada música ───────────────────────────────── */
+.musica-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 180px 80px 48px;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 8px;
+  transition: background 0.15s;
+  animation: fadeIn 0.3s ease;
+}
+
+.musica-row:hover {
+  background: rgba(255,255,255,0.04);
+}
+
+.musica-row:hover .num       { display: none; }
+.musica-row:hover .btn-remover { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Número da faixa ────────────────────────────────────── */
+.col-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.num {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ─── Título + artista ───────────────────────────────────── */
+.col-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.icone-musica {
+  width: 42px;
+  height: 42px;
+  background: rgba(29,185,84,0.1);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.info-texto {
+  min-width: 0;
+}
+
+.titulo {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artista {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Gênero ─────────────────────────────────────────────── */
+.col-genero {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* ─── Ano ────────────────────────────────────────────────── */
+.col-ano {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* ─── Botão remover (só aparece no hover) ────────────────── */
+.col-acao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-remover {
+  display: none;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: color 0.2s;
+  padding: 0;
+}
+
+.btn-remover:hover {
+  color: #ff6b6b;
+  background: rgba(255,107,107,0.1);
+}
+
+/* ─── Estado vazio ───────────────────────────────────────── */
+.vazio {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.vazio .emoji { font-size: 3rem; margin-bottom: 16px; }
+
+.vazio p {
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.vazio a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid;
+}

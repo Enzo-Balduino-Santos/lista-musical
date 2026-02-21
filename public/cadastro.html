@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cadastrar Música</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="global.css">
+  <link rel="stylesheet" href="cadastro.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🎵</div>
+      <h1>Cadastrar</h1>
+    </div>
+    <a href="/lista.html">Ver músicas →</a>
+  </header>
+
+  <div class="card">
+    <form id="formCadastro">
+
+      <div class="campo">
+        <label for="titulo">Título da música *</label>
+        <input type="text" id="titulo" placeholder="Ex: Bohemian Rhapsody" required />
+      </div>
+
+      <div class="campo">
+        <label for="artista">Artista / Banda *</label>
+        <input type="text" id="artista" placeholder="Ex: Queen" required />
+      </div>
+
+      <div class="grid-2">
+        <div class="campo">
+          <label for="genero">Gênero</label>
+          <input type="text" id="genero" placeholder="Ex: Rock, Pop..." />
+        </div>
+        <div class="campo">
+          <label for="ano">Ano</label>
+          <input type="number" id="ano" placeholder="Ex: 1975" min="1900" max="2099" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <button type="submit">＋ Adicionar música</button>
+    </form>
+
+    <div class="mensagem" id="mensagem"></div>
+  </div>
+
+  <script>
+    const form  = document.getElementById('formCadastro');
+    const msgEl = document.getElementById('mensagem');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const musica = {
+        titulo:  document.getElementById('titulo').value.trim(),
+        artista: document.getElementById('artista').value.trim(),
+        genero:  document.getElementById('genero').value.trim(),
+        ano:     document.getElementById('ano').value.trim(),
+      };
+
+      try {
+        const res = await fetch('http://localhost:3000/api/musicas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(musica),
+        });
+
+        if (res.ok) {
+          msgEl.className = 'mensagem sucesso';
+          msgEl.textContent = '🎵 Música cadastrada com sucesso!';
+          form.reset();
+        } else {
+          const err = await res.json();
+          throw new Error(err.erro || 'Erro desconhecido');
+        }
+      } catch (err) {
+        msgEl.className = 'mensagem erro';
+        msgEl.textContent = '❌ ' + (err.message.includes('fetch') ? 'Servidor offline. Rode node server.js' : err.message);
+      }
+
+      setTimeout(() => { msgEl.className = 'mensagem'; }, 4000);
+    });
+  </script>
+
+</body>
+</html>

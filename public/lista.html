@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Minhas Músicas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="global.css">
+  <link rel="stylesheet" href="lista.css">
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>🎵 Minhas Músicas</h1>
+      <p id="contador"></p>
+    </div>
+    <a href="/cadastro.html">+ Cadastrar</a>
+  </header>
+
+  <div class="playlist-wrap" id="playlist-wrap">
+
+    <div class="playlist-header">
+      <span class="col-num">#</span>
+      <span>Título</span>
+      <span>Gênero</span>
+      <span>Ano</span>
+      <span class="col-acao"></span>
+    </div>
+
+    <div id="lista"></div>
+
+  </div>
+
+  <script>
+    const listaEl    = document.getElementById('lista');
+    const contadorEl = document.getElementById('contador');
+    const wrapEl     = document.getElementById('playlist-wrap');
+
+    async function carregarMusicas() {
+      try {
+        const res     = await fetch('http://localhost:3000/api/musicas');
+        const musicas = await res.json();
+
+        listaEl.innerHTML = '';
+
+        if (musicas.length === 0) {
+          wrapEl.innerHTML = `
+            <div class="vazio">
+              <div class="emoji">🎼</div>
+              <p>Nenhuma música cadastrada ainda.</p>
+              <a href="/cadastro.html">Adicione a primeira →</a>
+            </div>`;
+          contadorEl.textContent = '';
+          return;
+        }
+
+        contadorEl.textContent = `${musicas.length} música${musicas.length > 1 ? 's' : ''}`;
+
+        musicas.forEach((m, i) => {
+          const row = document.createElement('div');
+          row.className = 'musica-row';
+          row.innerHTML = `
+            <div class="col-num">
+              <span class="num">${i + 1}</span>
+            </div>
+            <div class="col-info">
+              <div class="icone-musica">🎵</div>
+              <div class="info-texto">
+                <div class="titulo">${m.titulo}</div>
+                <div class="artista">${m.artista}</div>
+              </div>
+            </div>
+            <div class="col-genero">${m.genero || '—'}</div>
+            <div class="col-ano">${m.ano || '—'}</div>
+            <div class="col-acao">
+              <button class="btn-remover" data-id="${m.id}" title="Remover">✕</button>
+            </div>
+          `;
+          listaEl.appendChild(row);
+        });
+
+        document.querySelectorAll('.btn-remover').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await fetch(`http://localhost:3000/api/musicas/${btn.dataset.id}`, { method: 'DELETE' });
+            carregarMusicas();
+          });
+        });
+
+      } catch {
+        contadorEl.textContent = '';
+        listaEl.innerHTML = `<p style="color:#ff6b6b; padding:40px; text-align:center">❌ Servidor offline. Rode <code>node server.js</code> no terminal.</p>`;
+      }
+    }
+
+    carregarMusicas();
+  </script>
+
+</body>
+</html>
